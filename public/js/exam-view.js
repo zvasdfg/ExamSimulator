@@ -40,7 +40,7 @@ export function createExamView(root) {
   const grid = byId("question-grid");
   const mark = byId("mark-review");
 
-  function renderAnswer({ question, result }, announce = false) {
+  function renderAnswer({ question, result }, { announce = false, guided = false } = {}) {
     const answered = Boolean(result.selected);
     const feedback = byId("feedback");
     for (const button of options.children) {
@@ -69,8 +69,14 @@ export function createExamView(root) {
     byId("feedback-answer").textContent = correctAnswer;
     byId("feedback-answer").hidden = !correctAnswer;
     byId("feedback-explanation").textContent = question.explanation;
+    byId("feedback-details").open = guided;
     if (announce) {
-      byId("feedback-live").textContent = [title, correctAnswer].filter(Boolean).join(". ");
+      const status = [`${title}.`, correctAnswer];
+      if (guided) {
+        status.push(question.explanation);
+        feedback.scrollIntoView({ block: "nearest" });
+      }
+      byId("feedback-live").textContent = status.filter(Boolean).join(" ");
     }
   }
 
@@ -134,7 +140,7 @@ export function createExamView(root) {
     byId("next-question").disabled = isLast && submitted;
     byId("next-label").textContent = isLast && !submitted ? "Revisar intento" : "Siguiente";
     renderMark(item, submitted);
-    renderAnswer(item);
+    renderAnswer(item, { guided: session.guided });
     renderMap(session);
 
     if (focus) {
@@ -156,7 +162,7 @@ export function createExamView(root) {
     },
     showQuestion,
     answer(session) {
-      renderAnswer(session.item(), true);
+      renderAnswer(session.item(), { announce: true, guided: session.guided });
       renderProgress(session);
       renderMap(session);
     },

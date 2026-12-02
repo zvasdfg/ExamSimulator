@@ -21,6 +21,7 @@ const resultDialog = byId("result-dialog");
 const resultView = createResultView(resultDialog);
 const replaceDialog = byId("replace-dialog");
 const form = byId("attempt-form");
+const practicePlan = byId("practice-plan");
 const sizeInput = byId("attempt-size");
 const presets = Array.from(document.querySelectorAll("[data-size]"));
 const input = byId("json-input");
@@ -34,7 +35,9 @@ let imported = saved.imported ?? null;
 let selection = imported;
 let session = saved.draft ? createAttemptSession(saved.draft) : null;
 let lastResult = saved.result ?? null;
-let preferredSize = session?.total ?? lastResult?.stats.total ?? DEFAULT_EXAM_SIZE;
+let preferredSize = DEFAULT_EXAM_SIZE;
+if (session && !session.guided) preferredSize = session.total;
+else if (lastResult && !lastResult.bank.studyTopic) preferredSize = lastResult.stats.total;
 let bankRequest = 0;
 let waitingForBank = false;
 let timer;
@@ -111,13 +114,27 @@ function renderPreparation() {
     byId("last-result-stats").textContent = `${score}% · ${correct} de ${total} aciertos`;
   }
 
-  byId("start-label").textContent = hasDraft ? "Empezar otro intento" : "Empezar práctica";
+  const topic = practicePlan.value;
+  const topicSize = selection?.bank.questions.filter((question) => question.topic === topic).length;
+  byId("attempt-quantity").hidden = Boolean(topic);
+  byId("practice-hint").textContent = topic
+    ? `${topicSize === 1 ? "1 pregunta" : `${topicSize} preguntas`} en orden, con explicación al responder.`
+    : "Preguntas de distintos temas en orden aleatorio.";
+  const startLabel = topic ? "Empezar estudio" : "Empezar simulacro";
+  byId("start-label").textContent = hasDraft ? "Empezar otro intento" : startLabel;
   startButton.classList.toggle("btn-primary", !hasDraft);
   startButton.classList.toggle("btn-outline", hasDraft);
   useDefault.hidden = !imported;
 }
 
-function applySelectedSize() {
+function configurePreparation() {
+  const topics = [...new Set(selection.bank.questions.map((question) => question.topic))];
+  const group = document.createElement("optgroup");
+  group.label = "Estudio guiado";
+  group.append(...topics.map((topic) => new Option(topic, topic)));
+  practicePlan.replaceChildren(group, new Option("Simulacro aleatorio", ""));
+  practicePlan.value = imported ? "" : topics[0];
+
   const total = selection.bank.questions.length;
   sizeInput.max = total;
   byId("attempt-range").textContent = total === 1 ? "1 pregunta disponible" : `De 1 a ${total} preguntas`;
@@ -196,7 +213,7 @@ async function selectBank(read, source, isImport, remember = true) {
     if (request !== bankRequest) return;
     selection = { bank, source };
     imported = isImport ? selection : null;
-    applySelectedSize();
+    configurePreparation();
     if (currentStage() === "prepare") renderStage();
     if (remember) persist();
   } catch (error) {
@@ -211,7 +228,7 @@ async function selectBank(read, source, isImport, remember = true) {
 
 function loadDefault(remember = true) {
   return selectBank(async () => {
-    const response = await fetch(`./question-banks/${DEFAULT_BANK}`);
+    const response = await fetch(`./question-banks/${DEFAULT_BANK}`, { cache: "no-cache" });
     if (!response.ok) throw new Error("No se pudo cargar el banco predeterminado.");
     return readBank(await response.json());
   }, DEFAULT_BANK, false, remember);
@@ -219,8 +236,11 @@ function loadDefault(remember = true) {
 
 function startAttempt() {
   if (!selection || waitingForBank) return;
-  preferredSize = clampExamSize(sizeInput.value, selection.bank.questions.length);
-  session = createAttemptSession(newAttemptDraft(selection, preferredSize));
+  const studyTopic = practicePlan.value;
+  if (!studyTopic) {
+    preferredSize = clampExamSize(sizeInput.value, selection.bank.questions.length);
+  }
+  session = createAttemptSession(newAttemptDraft({ ...selection, studyTopic }, preferredSize));
   continueAttempt();
 }
 
@@ -303,6 +323,7 @@ byId("confirm-replace").addEventListener("click", () => {
 byId("resume-attempt").addEventListener("click", continueAttempt);
 byId("back-to-questions").addEventListener("click", continueAttempt);
 byId("leave-attempt").addEventListener("click", leaveAttempt);
+practicePlan.addEventListener("change", renderPreparation);
 sizeInput.addEventListener("input", updateSizeControls);
 sizeInput.addEventListener("change", () => setSize(sizeInput.value));
 byId("decrease-size").addEventListener("click", () => setSize(sizeInput.valueAsNumber - 1));
@@ -372,6 +393,6 @@ themeOptions.forEach((button) => {
   });
 });
 applyTheme(getStoredTheme(), { controls: themeOptions });
-if (selection) applySelectedSize();
+if (selection) configurePreparation();
 renderStage();
 if (!selection) loadDefault(false);

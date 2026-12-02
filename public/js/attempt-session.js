@@ -1,10 +1,22 @@
-import { buildAttempt } from "./attempt-engine.js";
+import { buildAttempt, randomizeQuestionOptions } from "./attempt-engine.js";
 import { getQuestionResult, getStats } from "./scoring.js";
 
-export function newAttemptDraft({ bank, source }, size, random = Math.random) {
+export function newAttemptDraft({ bank, source, studyTopic = "" }, size, random = Math.random) {
+  const topicQuestions = bank.questions.filter((question) => question.topic === studyTopic);
+  const guided = topicQuestions.length > 0;
+  const attempt = guided
+    ? topicQuestions.map((question) => randomizeQuestionOptions(question, random))
+    : buildAttempt(bank.questions, size, bank.questions.length, random);
+
   return {
-    bank: { title: bank.title, examLevel: bank.examLevel, total: bank.questions.length, source },
-    attempt: buildAttempt(bank.questions, size, bank.questions.length, random),
+    bank: {
+      title: bank.title,
+      examLevel: bank.examLevel,
+      total: bank.questions.length,
+      source,
+      ...(guided ? { studyTopic } : {}),
+    },
+    attempt,
     answers: Object.create(null),
     marked: Object.create(null),
     questionTimes: Object.create(null),
@@ -63,6 +75,7 @@ export function createAttemptSession(draft, { now = Date.now } = {}) {
   return {
     get phase() { return phase; },
     get bank() { return state.bank; },
+    get guided() { return Boolean(state.bank.studyTopic); },
     get index() { return state.currentIndex; },
     get total() { return state.attempt.length; },
     get elapsed() {

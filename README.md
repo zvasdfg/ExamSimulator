@@ -9,14 +9,16 @@ Plataforma web para practicar examenes con bancos de preguntas en JSON.
 - Banco por defecto con 120 preguntas de maestria sobre contenedores y orquestacion.
 - El titulo visible del examen se toma de la metadata del JSON, por ejemplo
   `title`, `name`, `metadata.title`, `exam.title`, `courseTitle` o `subject`.
-- En **Preparacion** eliges el banco y la cantidad de preguntas. El cronometro
-  empieza al pulsar `Empezar practica`.
-- Cada intento selecciona preguntas de forma aleatoria desde el banco completo.
-- No hay cuota fija de preguntas verdadero/falso ni ABCD.
+- En **Preparación** puedes elegir un tema de **Estudio guiado** o un
+  **Simulacro aleatorio**. El cronómetro empieza al iniciar el intento.
+- El estudio guiado recorre las preguntas del tema en el orden del banco.
+  El banco predeterminado incluye diez temas de doce preguntas cada uno.
+- El simulacro permite elegir la cantidad de preguntas y las toma en orden
+  aleatorio del banco completo, sin una cuota por tipo.
 - Las respuestas se reordenan aleatoriamente en cada intento, por lo que la
   respuesta correcta no queda fija en la misma letra.
 - Al elegir una respuesta, la app indica de inmediato si fue correcta o
-  incorrecta.
+  incorrecta. En estudio guiado también abre la explicación en ese momento.
 - Una pregunta por pantalla, con cronometro, barra de progreso y mapa para
   saltar entre preguntas pendientes, respondidas o marcadas.
 - **Revision** muestra todas las preguntas y permite filtrar las pendientes o
@@ -74,8 +76,8 @@ El banco alimenta el intento. El intento genera el reporte al confirmar el
 envio. Las vistas muestran el estado del motor y delegan las transiciones.
 
 - `bank-normalizer.js` y `bank-validator.js` adaptan y validan los bancos JSON.
-- `attempt-engine.js` selecciona preguntas y reordena sus opciones.
-- `attempt-session.js` controla el avance, el tiempo activo y el envio. Usa
+- `attempt-engine.js` selecciona preguntas aleatorias y reordena opciones.
+- `attempt-session.js` prepara el orden por tema y controla el avance, el tiempo activo y el envío. Usa
   `scoring.js` para calcular el puntaje y genera una copia del resultado.
 - `attempt-store.js` guarda el banco importado seleccionado, el borrador y el
   ultimo resultado en un registro versionado de `localStorage`.

@@ -92,23 +92,30 @@
           <h2 id="preparation-title" tabindex="-1">Preparar intento</h2>
           <form id="attempt-form" class="attempt-form" novalidate hidden>
             <div>
-              <label for="attempt-size">Preguntas por intento</label>
-              <p id="attempt-range" class="field-hint"></p>
+              <label for="practice-plan">Sesión de práctica</label>
+              <select id="practice-plan" class="practice-plan" aria-describedby="practice-hint"></select>
+              <p id="practice-hint" class="field-hint"></p>
             </div>
-            <div class="attempt-size-controls">
-              <div class="stepper">
-                <button id="decrease-size" class="btn icon-button" type="button" aria-label="Reducir cantidad" title="Reducir cantidad">
-                  <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#minus"></use></svg>
-                </button>
-                <input id="attempt-size" type="number" min="1" step="1" value="25" inputmode="numeric" aria-describedby="attempt-range" />
-                <button id="increase-size" class="btn icon-button" type="button" aria-label="Aumentar cantidad" title="Aumentar cantidad">
-                  <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#plus"></use></svg>
-                </button>
+            <div id="attempt-quantity" class="attempt-quantity" hidden>
+              <div>
+                <label for="attempt-size">Preguntas por intento</label>
+                <p id="attempt-range" class="field-hint"></p>
               </div>
-              <div id="size-presets" class="size-presets" role="group" aria-label="Cantidades sugeridas">
-                <button class="btn btn-outline" type="button" data-size="10" aria-pressed="false">10</button>
-                <button class="btn btn-outline" type="button" data-size="25" aria-pressed="false">25</button>
-                <button class="btn btn-outline" type="button" data-size="50" aria-pressed="false">50</button>
+              <div class="attempt-size-controls">
+                <div class="stepper">
+                  <button id="decrease-size" class="btn icon-button" type="button" aria-label="Reducir cantidad" title="Reducir cantidad">
+                    <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#minus"></use></svg>
+                  </button>
+                  <input id="attempt-size" type="number" min="1" step="1" value="25" inputmode="numeric" aria-describedby="attempt-range" />
+                  <button id="increase-size" class="btn icon-button" type="button" aria-label="Aumentar cantidad" title="Aumentar cantidad">
+                    <svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#plus"></use></svg>
+                  </button>
+                </div>
+                <div id="size-presets" class="size-presets" role="group" aria-label="Cantidades sugeridas">
+                  <button class="btn btn-outline" type="button" data-size="10" aria-pressed="false">10</button>
+                  <button class="btn btn-outline" type="button" data-size="25" aria-pressed="false">25</button>
+                  <button class="btn btn-outline" type="button" data-size="50" aria-pressed="false">50</button>
+                </div>
               </div>
             </div>
             <div class="workflow-actions">
@@ -194,7 +201,7 @@
                 </div>
               </div>
               <details id="feedback-details">
-                <summary>Ver explicación</summary>
+                <summary>Explicación</summary>
                 <p id="feedback-explanation"></p>
               </details>
             </div>

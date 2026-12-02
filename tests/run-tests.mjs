@@ -27,6 +27,25 @@ function testDefaultBank() {
       assert.equal(validation.errors.length, 0);
       assert.match(bank.title, /^Contenedores\b/i);
       assert.equal(bank.examLevel, "maestria");
+
+      const topics = [...new Set(bank.questions.map((question) => question.topic))];
+      assert.equal(topics.length, 10);
+      for (const studyTopic of topics) {
+        const expected = bank.questions.filter((question) => question.topic === studyTopic);
+        const draft = newAttemptDraft({ bank, source: DEFAULT_BANK, studyTopic }, 1, constantRandom(0));
+        assert.equal(expected.length, 12);
+        assert.deepEqual(draft.attempt.map(({ id }) => id), expected.map(({ id }) => id));
+        assert.equal(createAttemptSession(draft).guided, true);
+        assert.deepEqual(draft.attempt.map((question) =>
+          question.options.find(({ id }) => id === question.answer).text),
+        expected.map((question) =>
+          question.options.find(({ id }) => id === question.answer).text));
+      }
+
+      const randomDraft = newAttemptDraft({ bank, source: DEFAULT_BANK }, 5, constantRandom(0));
+      assert.equal(randomDraft.attempt.length, 5);
+      assert.notDeepEqual(randomDraft.attempt.map(({ id }) => id), bank.questions.slice(0, 5).map(({ id }) => id));
+      assert.equal(createAttemptSession(randomDraft).guided, false);
     });
 }
 
